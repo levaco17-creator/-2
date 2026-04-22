@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>مقارنة خلطات PVC</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      padding: 20px;
+    }
+    h1 { text-align: center; color: #2b6cb0; margin-bottom: 18px; font-size: 1.7rem; }
+    .controls {
+      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    button {
+      padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer;
+      font-size: 0.92rem; font-family: inherit; transition: background 0.2s;
+    }
+    .btn-add-blend  { background: #2b6cb0; color: white; }
+    .btn-add-blend:hover  { background: #2c5282; }
+    .btn-save   { background: #38a169; color: white; }
+    .btn-save:hover   { background: #276749; }
+    .btn-clear  { background: #718096; color: white; }
+    .btn-clear:hover  { background: #4a5568; }
+    .btn-export { background: #d69e2e; color: white; }
+    .btn-export:hover { background: #b7791f; }
+    .save-notice {
+      text-align: center; font-size: 0.82rem; color: #38a169;
+      margin-top: -12px; margin-bottom: 12px; min-height: 18px;
+    }
+
+    .page-layout { display: flex; gap: 16px; align-items: flex-start; }
+    .ingredients-panel {
+      background: white; border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10); overflow: hidden;
+      flex-shrink: 0; min-width: 280px;
+    }
+    .panel-title {
+      background: #1a365d; color: #bee3f8; text-align: center;
+      padding: 10px; font-weight: bold; font-size: 0.95rem;
+    }
+    table.ing-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+    table.ing-table thead th {
+      background: #2b6cb0; color: white; padding: 8px 10px;
+      text-align: center; border: 1px solid #2c5282;
+    }
+    table.ing-table tbody td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: center; }
+    table.ing-table tbody tr:nth-child(even) td { background: #f7fafc; }
+    table.ing-table input[type="text"],
+    table.ing-table input[type="number"] {
+      border: 1px solid #cbd5e0; border-radius: 5px; padding: 5px 6px;
+      font-size: 0.85rem; font-family: inherit; text-align: center; width: 100%; background: #fff;
+    }
+    table.ing-table input:focus { outline: none; border-color: #4299e1; box-shadow: 0 0 0 2px #bee3f8; }
+    .del-ing-btn { background: none; border: none; color: #e53e3e; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
+    .del-ing-btn:hover { color: #c53030; }
+    .add-ing-area { padding: 8px; text-align: center; background: #f0fff4; border-top: 1px dashed #9ae6b4; }
+    .add-ing-btn {
+      background: none; border: 2px dashed #68d391; color: #276749;
+      border-radius: 7px; padding: 5px 14px; cursor: pointer; font-family: inherit; font-size: 0.83rem;
+    }
+    .add-ing-btn:hover { background: #f0fff4; }
+
+    .blends-panel {
+      background: white; border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10); overflow-x: auto; flex: 1;
+    }
+    table.blend-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+    table.blend-table th, table.blend-table td {
+      border: 1px solid #e2e8f0; padding: 8px 10px; text-align: center; white-space: nowrap;
+    }
+    table.blend-table td.row-label {
+      background: #ebf8ff; font-weight: 600; color: #2b6cb0;
+      text-align: right; min-width: 150px; position: sticky; right: 0; z-index: 2;
+    }
+    table.blend-table th.blend-hdr {
+      background: #2c5282; color: white; min-width: 130px; position: relative;
+    }
+    table.blend-table th.blend-hdr input.blend-name {
+      background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.5);
+      color: white; font-size: 0.92rem; font-family: inherit; text-align: center;
+      width: 110px; font-weight: bold;
+    }
+    table.blend-table th.blend-hdr input.blend-name:focus { outline: none; border-bottom-color: white; }
+    table.blend-table th.blend-hdr .del-blend {
+      position: absolute; top: 4px; left: 4px; background: rgba(255,255,255,0.2);
+      border: none; color: white; border-radius: 50%; width: 20px; height: 20px;
+      font-size: 0.7rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    table.blend-table th.blend-hdr .del-blend:hover { background: #e53e3e; }
+    table.blend-table th.corner {
+      background: #1a365d; color: #bee3f8; font-size: 0.85rem;
+      min-width: 150px; position: sticky; right: 0; z-index: 3;
+    }
+    table.blend-table td input[type="number"] {
+      border: 1px solid #cbd5e0; border-radius: 5px; padding: 5px 6px;
+      font-size: 0.85rem; font-family: inherit; text-align: center; width: 110px; background: #fff;
+    }
+    table.blend-table td input[type="number"]:focus { outline: none; border-color: #4299e1; box-shadow: 0 0 0 2px #bee3f8; }
+    table.blend-table tr.summary-row td { background: #f7fafc; }
+    table.blend-table tr.summary-row td.row-label { background: #e2e8f0; color: #2d3748; }
+    table.blend-table tr.total-row td { background: #ebf8ff; font-weight: bold; color: #22543d; }
+    table.blend-table tr.total-row td.row-label { background: #bee3f8; color: #1a365d; }
+    table.blend-table tr.loss-row td { background: #fffbeb; }
+    table.blend-table tr.loss-row td.row-label { background: #fef3c7; color: #744210; }
+    table.blend-table tr.loss-total-row td { background: #fef3c7; font-weight: bold; color: #744210; }
+    table.blend-table tr.loss-total-row td.row-label { background: #fbd38d; color: #744210; }
+    td.result-val { font-weight: 600; font-size: 0.9rem; }
+
+    @media (max-width: 700px) { .page-layout { flex-direction: column; } }
+    @media print {
+      .controls, .save-notice, .del-blend, .del-ing-btn, .add-ing-btn, .add-ing-area { display: none !important; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>⚗️ مقارنة خلطات PVC</h1>
+
+<div class="controls">
+  <button class="btn-add-blend" onclick="saveState();addBlend()">➕ إضافة خلطة</button>
+  <button class="btn-save"  onclick="saveToStorage()">💾 حفظ</button>
+  <button class="btn-clear" onclick="clearAll()">🗑️ مسح الكل</button>
+  <button class="btn-export" onclick="window.print()">🖨️ طباعة / PDF</button>
+</div>
+<div class="save-notice" id="saveNotice"></div>
+
+<div class="page-layout">
+  <div class="ingredients-panel">
+    <div class="panel-title">📋 المكونات والأسعار</div>
+    <table class="ing-table" id="ingTable">
+      <thead>
+        <tr>
+          <th style="min-width:140px;">المكوّن</th>
+          <th style="min-width:110px;">سعر الكجم (ج.م)</th>
+          <th style="width:36px;"></th>
+        </tr>
+      </thead>
+      <tbody id="ingTbody"></tbody>
+    </table>
+    <div class="add-ing-area">
+      <button class="add-ing-btn" onclick="saveState();addIngredient()">➕ إضافة مكوّن</button>
+    </div>
+  </div>
+  <div class="blends-panel">
+    <table class="blend-table" id="blendTable">
+      <thead id="blendThead"></thead>
+      <tbody id="blendTbody"></tbody>
+      <tfoot id="blendTfoot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "pvc_blends_data";
+let blends = [], ingredients = [], quantities = {};
+let blendCounter = 0, ingCounter = 0;
+
+// ─── Storage ───────────────────────────────────────────────
+function saveToStorage() {
+  saveState();
+  const data = { blends, ingredients, quantities, blendCounter, ingCounter };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const notice = document.getElementById("saveNotice");
+  notice.textContent = "✅ تم الحفظ بنجاح — " + new Date().toLocaleTimeString("ar-EG");
+  setTimeout(() => notice.textContent = "", 3000);
+}
+
+function loadFromStorage() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return false;
+  try {
+    const data = JSON.parse(raw);
+    blends        = data.blends        || [];
+    ingredients   = data.ingredients   || [];
+    quantities    = data.quantities    || {};
+    blendCounter  = data.blendCounter  || 0;
+    ingCounter    = data.ingCounter    || 0;
+    return true;
+  } catch(e) { return false; }
+}
+
+// ─── Init ──────────────────────────────────────────────────
+function init() {
+  if (loadFromStorage()) { renderAll(); return; }
+  const defaultIngs = ["PVC Resin K67","DOP","CaCO3","Stabilizer","Lubricant"];
+  defaultIngs.forEach(n => {
+    const id = "ing_" + (++ingCounter);
+    ingredients.push({id, name: n, price: ""});
+    quantities[id] = {};
+  });
+  addBlend("خلطة صلبة");
+  addBlend("خلطة مرنة");
+  renderAll();
+}
+
+function addBlend(name) {
+  const id = "blend_" + (++blendCounter);
+  blends.push({id, name: name || ("خلطة " + blendCounter), loss: 0});
+  ingredients.forEach(ing => { if(!quantities[ing.id]) quantities[ing.id]={}; quantities[ing.id][id] = ""; });
+  renderAll();
+}
+
+function removeBlend(blendId) {
+  if (blends.length <= 1) { alert("يجب أن تبقى خلطة واحدة على الأقل."); return; }
+  blends = blends.filter(b => b.id !== blendId);
+  ingredients.forEach(ing => delete quantities[ing.id][blendId]);
+  renderAll();
+}
+
+function addIngredient() {
+  const id = "ing_" + (++ingCounter);
+  ingredients.push({id, name: "", price: ""});
+  quantities[id] = {};
+  blends.forEach(b => { quantities[id][b.id] = ""; });
+  renderAll();
+  setTimeout(() => { const el = document.getElementById("ingname_"+id); if(el) el.focus(); }, 50);
+}
+
+function removeIngredient(ingId) {
+  if (ingredients.length <= 1) { alert("يجب أن يبقى مكوّن واحد على الأقل."); return; }
+  ingredients = ingredients.filter(i => i.id !== ingId);
+  delete quantities[ingId];
+  renderAll();
+}
+
+// ─── Save DOM → state ──────────────────────────────────────
+function saveState() {
+  ingredients.forEach(ing => {
+    const nameEl  = document.getElementById("ingname_"  + ing.id);
+    const priceEl = document.getElementById("ingprice_" + ing.id);
+    if (nameEl)  ing.name  = nameEl.value;
+    if (priceEl) ing.price = priceEl.value;
+    blends.forEach(blend => {
+      const qEl = document.getElementById("qty_" + ing.id + "_" + blend.id);
+      if (qEl) { if(!quantities[ing.id]) quantities[ing.id]={}; quantities[ing.id][blend.id] = qEl.value; }
+    });
+  });
+  blends.forEach(blend => {
+    const nEl = document.getElementById("blendname_" + blend.id);
+    const lEl = document.getElementById("loss_"      + blend.id);
+    if (nEl) blend.name = nEl.value;
+    if (lEl) blend.loss = parseFloat(lEl.value) || 0;
+  });
+}
+
+// ─── Render ────────────────────────────────────────────────
+function renderAll() {
+  renderIngTable();
+  renderBlendHeader();
+  renderBlendBody();
+  renderBlendSummary();
+  calcAll();
+}
+
+function renderIngTable() {
+  let html = "";
+  ingredients.forEach(ing => {
+    html += `<tr>
+      <td><input id="ingname_${ing.id}" type="text" value="${esc(ing.name)}" placeholder="اسم المكوّن..." oninput="ing_update('${ing.id}')" /></td>
+      <td><input id="ingprice_${ing.id}" type="number" min="0" step="0.01" value="${esc(ing.price)}" placeholder="0.00" oninput="price_update('${ing.id}')" /></td>
+      <td><button class="del-ing-btn" onclick="saveState();removeIngredient('${ing.id}')" title="حذف">✖</button></td>
+    </tr>`;
+  });
+  document.getElementById("ingTbody").innerHTML = html;
+}
+
+function renderBlendHeader() {
+  let html = "<tr><th class='corner'>المكوّن / الخلطة</th>";
+  blends.forEach(b => {
+    html += `<th class="blend-hdr">
+      <button class="del-blend" onclick="saveState();removeBlend('${b.id}')">✖</button>
+      <input id="blendname_${b.id}" class="blend-name" type="text" value="${esc(b.name)}" placeholder="اسم الخلطة" onchange="saveState();renderAll()" />
+    </th>`;
+  });
+  html += "</tr>";
+  document.getElementById("blendThead").innerHTML = html;
+}
+
+function renderBlendBody() {
+  let html = "";
+  ingredients.forEach(ing => {
+    html += `<tr><td class="row-label">${esc(ing.name) || "—"}</td>`;
+    blends.forEach(blend => {
+      const qty = (quantities[ing.id] && quantities[ing.id][blend.id] !== undefined) ? quantities[ing.id][blend.id] : "";
+      html += `<td><input id="qty_${ing.id}_${blend.id}" type="number" min="0" step="0.001" value="${esc(qty)}" placeholder="0" oninput="qty_update('${ing.id}','${blend.id}',this.value)" /></td>`;
+    });
+    html += "</tr>";
+  });
+  document.getElementById("blendTbody").innerHTML = html;
+}
+
+function renderBlendSummary() {
+  const rows = [
+    {key:"sumQty",    label:"إجمالي الكميات (كجم)", cls:"summary-row"},
+    {key:"totalCost", label:"تكلفة الخلطة (ج.م)",   cls:"summary-row"},
+    {key:"priceKg",   label:"سعر الكيلو (ج.م)",      cls:"total-row"},
+    {key:"priceTon",  label:"سعر الطن (ج.م)",         cls:"total-row"},
+    {key:"lossInput", label:"نسبة الفاقد %",          cls:"loss-row"},
+    {key:"priceKgL",  label:"سعر الكيلو بعد الفاقد", cls:"loss-total-row"},
+    {key:"priceTonL", label:"سعر الطن بعد الفاقد",   cls:"loss-total-row"},
+  ];
+  let html = "";
+  rows.forEach(row => {
+    html += `<tr class="${row.cls}"><td class="row-label">${row.label}</td>`;
+    blends.forEach(blend => {
+      if (row.key === "lossInput") {
+        html += `<td><input id="loss_${blend.id}" type="number" min="0" max="100" step="0.01"
+                   value="${blend.loss || 0}" placeholder="0"
+                   style="width:80px;border:1px solid #f6ad55;border-radius:5px;padding:4px 8px;font-family:inherit;text-align:center;"
+                   oninput="loss_update('${blend.id}',this.value)" /> %</td>`;
+      } else {
+        html += `<td class="result-val" id="${row.key}_${blend.id}">—</td>`;
+      }
+    });
+    html += "</tr>";
+  });
+  document.getElementById("blendTfoot").innerHTML = html;
+}
+
+// ─── Calc ──────────────────────────────────────────────────
+function calcAll() { blends.forEach(b => calcBlend(b.id)); }
+
+function calcBlend(blendId) {
+  let totalQty = 0, totalCost = 0;
+  ingredients.forEach(ing => {
+    const qEl = document.getElementById("qty_" + ing.id + "_" + blendId);
+    const pEl = document.getElementById("ingprice_" + ing.id);
+    const qty   = parseFloat(qEl ? qEl.value : (quantities[ing.id]?.[blendId] || 0)) || 0;
+    const price = parseFloat(pEl ? pEl.value : ing.price) || 0;
+    totalQty  += qty;
+    totalCost += qty * price;
+  });
+
+  const blend   = blends.find(b => b.id === blendId);
+  const lossPct = blend ? (blend.loss || 0) : 0;
+
+  // سعر الكيلو = إجمالي التكلفة / إجمالي الكميات
+  const priceKg  = totalQty > 0 ? totalCost / totalQty : 0;
+  const priceTon = priceKg * 1000;
+
+  // بعد الفاقد: لو الفاقد 5% يعني من كل 100 كجم بتنتج 95 كجم
+  // سعر الكيلو المنتج = إجمالي التكلفة / الكمية المنتجة فعلاً
+  // الكمية المنتجة = totalQty * (1 - lossPct/100)
+  const producedQty = totalQty * (1 - lossPct / 100);
+  const priceKgL    = producedQty > 0 ? totalCost / producedQty : 0;
+  const priceTonL   = priceKgL * 1000;
+
+  const set = (key, val) => { const el = document.getElementById(key+"_"+blendId); if(el) el.textContent = val; };
+  set("sumQty",    totalQty  > 0 ? fmt(totalQty)  + " كجم" : "—");
+  set("totalCost", totalCost > 0 ? fmt(totalCost) + " ج.م" : "—");
+  set("priceKg",   priceKg   > 0 ? fmt(priceKg)  + " ج.م" : "—");
+  set("priceTon",  priceTon  > 0 ? fmt(priceTon) + " ج.م" : "—");
+  set("priceKgL",  priceKgL  > 0 ? fmt(priceKgL) + " ج.م" : "—");
+  set("priceTonL", priceTonL > 0 ? fmt(priceTonL)+ " ج.م" : "—");
+}
+
+// ─── Event handlers ────────────────────────────────────────
+function ing_update(ingId) {
+  const el = document.getElementById("ingname_" + ingId);
+  const ing = ingredients.find(i => i.id === ingId);
+  if (ing && el) { ing.name = el.value; renderBlendBody(); renderBlendSummary(); calcAll(); }
+}
+function price_update(ingId) {
+  const el = document.getElementById("ingprice_" + ingId);
+  const ing = ingredients.find(i => i.id === ingId);
+  if (ing && el) { ing.price = el.value; calcAll(); }
+}
+function qty_update(ingId, blendId, val) {
+  if (!quantities[ingId]) quantities[ingId] = {};
+  quantities[ingId][blendId] = val;
+  calcBlend(blendId);
+}
+function loss_update(blendId, val) {
+  const blend = blends.find(b => b.id === blendId);
+  if (blend) { blend.loss = parseFloat(val) || 0; calcBlend(blendId); }
+}
+
+function fmt(n) { return n.toLocaleString("ar-EG", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function esc(s) { return String(s||"").replace(/"/g,"&quot;"); }
+
+function clearAll() {
+  if (confirm("مسح كل الخلطات والمكونات؟ سيتم مسح البيانات المحفوظة أيضاً.")) {
+    localStorage.removeItem(STORAGE_KEY);
+    blends=[]; ingredients=[]; quantities={}; blendCounter=0; ingCounter=0;
+    init();
+  }
+}
+
+// Auto-save on page close/refresh
+window.addEventListener("beforeunload", saveState);
+
+init();
+</script>
+</body>
+</html>
